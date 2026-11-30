@@ -1,6 +1,13 @@
 return {
   'RaafatTurki/hex.nvim',
-  event = "VeryLazy",
+  cmd = { "HexDump", "HexAssemble", "HexToggle" },
+  event = {
+    "BufReadPre *.bin",
+    "BufReadPre *.dat",
+    "BufReadPre *.fd",
+    "BufReadPre *.sig",
+    "BufReadPre *.sbin",
+  },
   config = function()
     require('hex').setup({
       is_file_binary_post_read = function()

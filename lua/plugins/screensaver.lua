@@ -1,6 +1,6 @@
 return {
   "Root-lee/screensaver.nvim",
-  event = "VeryLazy",
+  cmd = { "ScreensaverStart", "ScreensaverStop", "ScreensaverToggle" },
   config = function()
     require("screensaver").setup({
       idle_ms = 300 * 1000, -- Idle time in milliseconds (5 minute)

@@ -1,4 +1,5 @@
 return {
     'kokusenz/deltaview.nvim',
-    event = "VeryLazy",
+    cmd = { "DeltaView", "DeltaMenu", "Delta" },
+    opts = {},
 }

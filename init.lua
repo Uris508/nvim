@@ -1,3 +1,6 @@
+if vim.loader then
+  vim.loader.enable()
+end
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
 -- require("telescope").load_extension("live_grep_args")
@@ -40,10 +43,12 @@ end
 -- require('smear_cursor').enabled = false
 vim.diagnostic.enable(false)
 vim.opt.wrap = false
-vim.cmd('colorscheme catppuccin-mocha')
 vim.opt.swapfile = false
 vim.opt.undofile = true
 vim.g.loaded_python3_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
 
 vim.keymap.set('t', '<C-]>', '<C-\\><C-n>')
 -- 將 :W 映射為 :w
@@ -59,7 +64,18 @@ vim.api.nvim_create_autocmd("VimEnter", {
   callback = function()
     -- 延遲一個 event loop Tick，確保所有 buffer 已完全載入
     vim.schedule(function()
-      vim.cmd("bufdo filetype detect")
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if
+          vim.api.nvim_buf_is_loaded(buf)
+          and vim.bo[buf].buftype == ""
+          and vim.bo[buf].filetype == ""
+          and vim.api.nvim_buf_get_name(buf) ~= ""
+        then
+          vim.api.nvim_buf_call(buf, function()
+            vim.cmd("filetype detect")
+          end)
+        end
+      end
     end)
   end,
 })

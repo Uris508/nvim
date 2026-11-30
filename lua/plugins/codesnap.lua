@@ -1,7 +1,7 @@
 return
 {
   "mistricky/codesnap.nvim",
-   event = "VeryLazy",
+  cmd = { "CodeSnap", "CodeSnapSave", "CodeSnapHighlight", "CodeSnapSaveHighlight", "CodeSnapASCII" },
   -- build = "make",
   keys = {
     { "<leader>cp", "<cmd>set noshellslash<CR>ggVG:<C-u>'<,'>CodeSnap<CR>", mode = "n", desc = "Copy code snapshot" },

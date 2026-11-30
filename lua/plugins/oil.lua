@@ -1,10 +1,19 @@
 return {
   {
     "stevearc/oil.nvim",
-    event = "VeryLazy",
+    lazy = true,
+    cmd = "Oil",
     opts = {},
     -- Optional dependencies
     dependencies = { "nvim-tree/nvim-web-devicons" },
+    init = function()
+      if vim.fn.argc(-1) == 1 then
+        local stat = vim.uv.fs_stat(vim.fn.argv(0))
+        if stat and stat.type == "directory" then
+          require("oil")
+        end
+      end
+    end,
     config = function()
       require("oil").setup({
         default_file_explorer = true,
@@ -32,6 +41,7 @@ return {
             ["g\\"] = { "actions.toggle_trash", mode = "n" },
           },
       })
+      require("oil-git-status").setup({})
     end,
   },
 }

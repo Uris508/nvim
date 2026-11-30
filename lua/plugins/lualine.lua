@@ -4,6 +4,36 @@
     config = function()
       local config = require("lualine")
 
+      local cached_branch = ""
+      local function refresh_git_branch()
+        if vim.b.gitsigns_head and vim.b.gitsigns_head ~= "" then
+          cached_branch = "" .. vim.b.gitsigns_head
+          return
+        end
+
+        local git_dir = vim.fn.finddir(".git", vim.fn.getcwd() .. ";")
+        if git_dir ~= "" then
+          local f = io.open(git_dir .. "/HEAD", "r")
+          if f then
+            local content = f:read("*l")
+            f:close()
+            if content then
+              local branch = content:match("ref: refs/heads/(.+)")
+              cached_branch = "" .. (branch or content:sub(1, 7))
+              return
+            end
+          end
+        end
+
+        cached_branch = ""
+      end
+
+      refresh_git_branch()
+      vim.api.nvim_create_autocmd({ "BufEnter", "DirChanged", "FocusGained" }, {
+        group = vim.api.nvim_create_augroup("LualineGitBranchCache", { clear = true }),
+        callback = refresh_git_branch,
+      })
+
       config.setup({
         options = {
           icons_enabled = true,
@@ -41,49 +71,31 @@
           lualine_b = {
             {
               function()
-                -- 1. 最準確：如果 Gitsigns 運作正常，優先使用
                 if vim.b.gitsigns_head and vim.b.gitsigns_head ~= "" then
                   return '' .. vim.b.gitsigns_head
                 end
-
-                -- 2. 繞過 Snacks picker 路徑問題的終極解法 (零延遲)：
-                -- 直接從當前專案的工作目錄 (CWD) 讀取 .git/HEAD，不依賴有爭議的檔案路徑
-                local git_dir = vim.fn.finddir('.git', vim.fn.getcwd() .. ';')
-                if git_dir ~= "" then
-                  local head_file = git_dir .. '/HEAD'
-                  local f = io.open(head_file, 'r')
-                  if f then
-                    local content = f:read('*l')
-                    f:close()
-                    if content then
-                      local branch = content:match('ref: refs/heads/(.+)')
-                      if branch then
-                        return '' .. branch
-                      else
-                        -- 處理 Detached HEAD 狀態，顯示 commit hash 前 7 碼
-                        return '' .. content:sub(1, 7)
-                      end
-                    end
-                  end
-                end
-
-                -- 3. 最後的備案：呼叫 Lualine 內建的函數
-                local fallback = require('lualine.components.branch.git_branch').get_branch()
-                if fallback and fallback ~= "" then
-                  return '' .. fallback
-                end
-
-                return ""
+                return cached_branch
               end,
-              
+
               -- 確保它不會在 Snacks 的浮動視窗或終端機裡胡亂顯示
               cond = function()
-                return vim.bo.buftype == "" 
+                return vim.bo.buftype == ""
               end,
             },
-            
-            -- 保留原本的元件
-            'diff',
+
+            {
+              "diff",
+              source = function()
+                local summary = vim.b.minidiff_summary
+                if summary then
+                  return {
+                    added = summary.add,
+                    modified = summary.change,
+                    removed = summary.delete,
+                  }
+                end
+              end,
+            },
             'diagnostics',
           },
 

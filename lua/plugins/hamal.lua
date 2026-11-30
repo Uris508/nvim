@@ -1,11 +1,10 @@
 return {
     "ergodice/hamal.nvim",
-    event = "VeryLazy",
+    keys = {
+        { "<leader>jj", function() require("hamal").split() end, mode = { "n", "o" }, desc = "hamal" },
+    },
     config = function()
         local hamal = require("hamal")
-        -- keymaps
-        vim.keymap.set("n", "<leader>jj", hamal.split,{desc = "hamal"})
-        vim.keymap.set("o", "<leader>jj", hamal.split,{desc = "hamal"}) -- To use hamal mode in the o-pending mode.
         -- you can also use hamal in visual mode
         -- vim.keymap.set("v", "<leader><leader>", hamal.split)
         -- You must call hamal.setup() at least once.

@@ -159,6 +159,7 @@ return {
           section = "terminal",
           -- cmd = "chafa c:/logo/angry_trump.jpg --format symbols --symbols vhalf --size 60x60",
           cmd = vim.g.uris_logo,
+          ttl = 30 * 24 * 3600,
           height = 30,
           padding = 1,
         },

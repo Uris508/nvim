@@ -1,5 +1,5 @@
 return {
   "btj93/fireworks.nvim",
-  event = "VeryLazy",
+  cmd = "Fireworks",
   opts = {},
 }
